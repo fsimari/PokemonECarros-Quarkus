@@ -16,6 +16,7 @@ Documentação completa em [DOCUMENTACAO.md](DOCUMENTACAO.md) (também em [Word]
 | Saúde | SmallRye Health (liveness e readiness) |
 | Tracing | OpenTelemetry, enviando para o Jaeger |
 | Métricas | Micrometer com registry Prometheus |
+| Testes | JUnit (`@QuarkusTest`) e REST Assured |
 | Containers | Podman |
 
 ## Endpoints (prefixo `/api`)
@@ -67,6 +68,25 @@ Ou manualmente:
 token=$(curl -s -X POST -H "Content-Type: application/json" -d '{"usuario":"admin","senha":"admin123"}' localhost:8080/api/auth/login | grep -o '"token":"[^"]*"' | cut -d'"' -f4)
 curl -s -H "Authorization: Bearer $token" "localhost:8080/api/carro/pesquisa?categoria=SUV"
 ```
+
+## Testes automatizados
+
+```bash
+./mvnw test
+```
+
+São 36 testes `@QuarkusTest` com REST Assured, que chamam a API por HTTP. Não precisam de internet nem do Jaeger.
+
+| Classe de teste | Testes | O que verifica |
+|---|---|---|
+| `AuthResourceTest` | 5 | Login devolve token com usuário, grupos e issuer; 401 com senha errada ou usuário inexistente; 400 com campo faltando |
+| `CarroResourceTest` | 16 | 401 sem token; 403 para User em escrita; listagem, buscas e pesquisa com filtros e ordenação; ciclo criar, alterar e apagar do Admin; 404 em id inexistente |
+| `SecureResourceTest` | 4 | Acesso anônimo e com token; 401 sem token; claim `birthdate` |
+| `PokemonResourceTest` | 3 | Listagem com paginação, busca por nome e fallback em pokémon inexistente |
+| `PokeApiForaDoArTest` | 4 | Com a PokeAPI fora do ar: rotas devolvem `Fallback`, readiness DOWN (503), liveness UP |
+| `ObservabilidadeTest` | 4 | `/q/health`, métricas em `/q/metrics` e OpenAPI |
+
+No perfil de teste, o REST Client usa uma PokeAPI falsa (`FakePokeApiResource`, só em `src/test`) e o envio de traces fica desligado. Detalhes em [DOCUMENTACAO.md](DOCUMENTACAO.md#testes-automatizados).
 
 ## Empacotar
 
