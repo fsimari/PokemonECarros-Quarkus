@@ -35,7 +35,7 @@ O projeto usa 15 extensões Quarkus, mais a biblioteca opentelemetry-jdbc e as d
 | `quarkus-opentelemetry` | Telemetria | Traces automáticos de HTTP, REST Client e spans manuais com `Tracer` |
 | `opentelemetry-jdbc` | Telemetria | Um span por consulta SQL (`quarkus.datasource.jdbc.telemetry=true`) |
 | `quarkus-micrometer` + `quarkus-micrometer-registry-prometheus` | Métricas | Métricas de HTTP, JVM e pool expostas em `/q/metrics` |
-| `quarkus-junit` + `rest-assured` | Testes | Base para testes (`@QuarkusTest`); ainda não há testes automatizados no projeto |
+| `quarkus-junit` + `rest-assured` | Testes | 36 testes `@QuarkusTest` que chamam a API por HTTP (ver "Testes automatizados") |
 
 O `quarkus-maven-plugin` cuida do build, do modo dev (`quarkus:dev`) e do perfil `native` para compilação nativa com GraalVM. A pasta `src/main/docker` traz quatro Dockerfiles gerados pelo Quarkus: JVM, legacy-jar, native e native-micro.
 
@@ -233,6 +233,21 @@ token=$(curl -s -X POST -H "Content-Type: application/json" -d '{"usuario":"admi
 curl -s -H "Authorization: Bearer $token" "localhost:8080/api/carro/pesquisa?categoria=SUV&ordenarPor=emplacamentos&direcao=desc"
 ```
 
+### Testes automatizados
+
+`./mvnw test` roda 36 testes `@QuarkusTest` com REST Assured, sem precisar de internet nem do Jaeger.
+
+| Classe de teste | Testes | O que verifica |
+| --- | --- | --- |
+| `AuthResourceTest` | 5 | Login devolve token com usuário, grupos e issuer; 401 com senha errada ou usuário inexistente; 400 com campo faltando |
+| `CarroResourceTest` | 16 | 401 sem token ou com token inválido; 403 para User em escrita; listagem, busca por id, marca e categoria; pesquisa com filtros, faixas e ordenação; 400 em ordenação inválida; ciclo criar, alterar e apagar do Admin; 404 em id inexistente |
+| `SecureResourceTest` | 4 | Acesso anônimo e com token; 401 sem token; `birthdate: null` no token do login |
+| `PokemonResourceTest` | 3 | Listagem com paginação, busca por nome e fallback em pokémon inexistente |
+| `PokeApiForaDoArTest` | 4 | Com a PokeAPI fora do ar: as rotas devolvem `Fallback`, readiness fica DOWN (503) e liveness continua UP |
+| `ObservabilidadeTest` | 4 | `/q/health` UP, métricas Prometheus em `/q/metrics` e OpenAPI com o login e o esquema `jwt` |
+
+No perfil de teste, o REST Client aponta para `FakePokeApiResource`, uma PokeAPI falsa que só existe em `src/test`, e o envio de traces fica desligado (`%test.quarkus.otel.sdk.disabled=true`). `PokeApiForaDoArTest` usa um `QuarkusTestProfile` que aponta o cliente para uma porta sem nada, testando o fallback com uma falha de conexão real. A classe `Tokens` faz o login pela API e devolve o token usado nas chamadas protegidas.
+
 ### Empacotar
 
 ```
@@ -244,5 +259,4 @@ Para binário nativo, `./mvnw package -Dnative` (exige GraalVM ou build em conta
 
 ### Pontos em aberto
 
-- Não há testes automatizados em `src/test`, apesar das dependências `quarkus-junit` e `rest-assured`.
 - O H2 em memória é recriado a cada início; para persistir dados seria preciso trocar por um banco como PostgreSQL.
