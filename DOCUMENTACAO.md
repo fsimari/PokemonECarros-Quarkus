@@ -224,7 +224,9 @@ Com Java 21+ instalado, `./mvnw quarkus:dev` sobe a aplicação em `http://local
 podman run --name=jaeger -d -p 16686:16686 -p 4317:4317 -e COLLECTOR_OTLP_ENABLED=true jaegertracing/all-in-one:latest
 ```
 
-### Testar o login com curl
+### Testar o login
+
+O script `testar-token.sh` (Git Bash, com a aplicação rodando) faz o login e testa o token: `./testar-token.sh` entra como admin, `./testar-token.sh felipe 123456` usa outro usuário e `./testar-token.sh eyJ...` testa um token que você já tem. Manualmente, com curl:
 
 ```
 token=$(curl -s -X POST -H "Content-Type: application/json" -d '{"usuario":"admin","senha":"admin123"}' localhost:8080/api/auth/login | grep -o '"token":"[^"]*"' | cut -d'"' -f4)
@@ -242,6 +244,5 @@ Para binário nativo, `./mvnw package -Dnative` (exige GraalVM ou build em conta
 
 ### Pontos em aberto
 
-- O README cita o script `testar-token.sh`, que não está na pasta do projeto.
 - Não há testes automatizados em `src/test`, apesar das dependências `quarkus-junit` e `rest-assured`.
 - O H2 em memória é recriado a cada início; para persistir dados seria preciso trocar por um banco como PostgreSQL.
