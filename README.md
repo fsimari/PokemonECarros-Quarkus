@@ -4,7 +4,7 @@
 
 API REST em **Quarkus 4** e **Java 21** com o ranking dos **carros mais vendidos do Brasil** (Fenabrave, acumulado jan–nov/2026) e consulta à **PokeAPI**. Login com JWT e BCrypt, autorização por papéis, Panache com H2, resiliência com Fault Tolerance, tracing com OpenTelemetry e Jaeger, métricas com Prometheus, health checks e Swagger UI.
 
-Documentação completa em [DOCUMENTACAO.md](DOCUMENTACAO.md) (também em [Word](DOCUMENTACAO.docx) e [PDF](DOCUMENTACAO.pdf)).
+Documentação completa em [DOCUMENTACAO.md](docs/DOCUMENTACAO.md) (também em [Word](docs/DOCUMENTACAO.docx) e [PDF](docs/DOCUMENTACAO.pdf)).
 
 ## Tecnologias
 
@@ -88,7 +88,7 @@ São 36 testes `@QuarkusTest` com REST Assured, que chamam a API por HTTP. Não 
 | `PokeApiForaDoArTest` | 4 | Com a PokeAPI fora do ar: rotas devolvem `Fallback`, readiness DOWN (503), liveness UP |
 | `ObservabilidadeTest` | 4 | `/q/health`, métricas em `/q/metrics` e OpenAPI |
 
-No perfil de teste, o REST Client usa uma PokeAPI falsa (`FakePokeApiResource`, só em `src/test`) e o envio de traces fica desligado. Detalhes em [DOCUMENTACAO.md](DOCUMENTACAO.md#testes-automatizados).
+No perfil de teste, o REST Client usa uma PokeAPI falsa (`FakePokeApiResource`, só em `src/test`) e o envio de traces fica desligado. Detalhes em [DOCUMENTACAO.md](docs/DOCUMENTACAO.md#testes-automatizados).
 
 ## Empacotar
 

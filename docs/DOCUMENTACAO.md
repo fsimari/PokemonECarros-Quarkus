@@ -43,7 +43,7 @@ O `quarkus-maven-plugin` cuida do build, do modo dev (`quarkus:dev`) e do perfil
 
 O código fica num único pacote, `com.fe.simari`, organizado por papel: recursos REST que recebem as chamadas, entidades Panache que acessam o banco, um REST Client para a PokeAPI e classes de suporte (health checks e carga inicial de usuários).
 
-![Arquitetura: toda rota protegida passa pelo JWT antes dos recursos](docs/arquitetura.png)
+![Arquitetura: toda rota protegida passa pelo JWT antes dos recursos](arquitetura.png)
 
 O Prometheus aparece tracejado porque o projeto só expõe `/q/metrics`; o coletor não está configurado.
 
